@@ -19,7 +19,7 @@ This snakemake workflow is for analysis of Variant-EFFECTS screens.
 
 [Variant-EFFECTS](https://doi.org/10.1016/j.cell.2025.03.034) (Variant Effects From Flow-sorting Experiments with CRISPR Targeting Screens) is a combined experimental and computational workflow for measuring the quantitative effects of hundreds of designed edits on gene expression in their endogenous genomic context. Edits are introduced in parallel by pooled prime editing, cells are sorted by FACS (using RNA FlowFISH or fluorescent antibodies), and the edits in each bin are quantified by targeted sequencing.
 
-This snakemake workflow performs the computational analysis. It quantifies editing with [CRISPResso2](https://github.com/pinellolab/CRISPResso2), estimates effect sizes by maximum likelihood, corrects them for prime editing efficiency and for heterozygous versus homozygous edits in diploid cells, and tests significance with 1-sample t-tests. It can also be set to assess genome editing rates only.
+This snakemake workflow performs the computational analysis. It quantifies editing with CRISPResso2, estimates effect sizes by maximum likelihood, corrects them for prime editing efficiency and the effect of heterozygous editing in diploid cells, and tests for statistical significance.
 
 
 ## Usage
@@ -27,7 +27,7 @@ This snakemake workflow performs the computational analysis. It quantifies editi
 
 ### Step 1: Clone this github repository
 
-[Clone](https://help.github.com/en/articles/cloning-a-repository) this to the local system or server where the data analysis will be performed.
+Clone this repository to the directory where the data analysis will be performed.
 
     git clone https://github.com/EngreitzLab/Variant-EFFECTS.git
 
@@ -36,7 +36,7 @@ This snakemake workflow performs the computational analysis. It quantifies editi
 Install the "VariantEFFECTS" conda environment using [conda](https://conda.io/projects/conda/en/latest/user-guide/install/index.html) or [mamba](https://mamba.readthedocs.io/en/latest/installation/mamba-installation.html). Two environment files are provided in `envs/`:
 
 - VariantEFFECTS_release_261122.yml = Release version. All dependencies are frozen to exact versions and builds, for a reproducible environment. The frozen builds are Linux-specific (linux-64), so this file may only run on Linux.
-- VariantEFFECTS_dev_261122.yml = Developer version. Only direct dependencies are pinned and the rest default to minimum versions, which allows the environment to be solved on both Linux and macOS (including Apple silicon).
+- VariantEFFECTS_dev_261122.yml = Developer version. Only direct dependencies are pinned and the rest default to minimum versions, which allows the environment to be solved on both Linux and macOS.
 
 The release file is recommended on Linux (e.g. a cluster); the developer file is recommended on macOS or if the release file cannot be solved.
 
@@ -48,7 +48,7 @@ For installation details, see the [instructions in the Snakemake documentation](
 
 ### Step 3: Configure workflow
 
-Create a `config/` folder in the analysis directory, place the input tables in it, and write a `config.json`. See [Inputs](#inputs) below for specific details on configuring the pipeline inputs. A complete, working example of all input files is provided in `test/config/`.
+Create a `config/` folder in the analysis directory, place the input tables in it, and write a `config.json`. See [Inputs](#inputs) below for specific details on configuring the pipeline inputs. A complete working example of all input files is provided in `test/config/`.
 
 ### Step 4: Execute workflow
 
@@ -87,21 +87,19 @@ The functionality of the workflow can also be tested on real data by running the
     snakemake -s ../workflow/Snakefile --configfile config/config.json --cores 8 -n
     snakemake -s ../workflow/Snakefile --configfile config/config.json --cores 8
 
-This runs a trimmed version of the published PPIF promoter tiling dataset: 42 sequencing libraries (2 biological replicates x 2 FlowFISH replicates x bins A-D and input, plus unedited controls), each subsampled to 1x10^5 read pairs. The complete workflow takes roughly 6 minutes on 8 cores. Results are written to `test/results/`.
-
-Note: because samples were dropped and reads subsampled, these effect sizes are not directly comparable to the published values.
+This runs a mini version of the *PPIF* promoter tiling experiment we [previously published](https://doi.org/10.1016/j.cell.2025.03.034). Note that because most replicate samples were dropped (FlowFISH replicates and PCR replicates) and fastqs were subsampled to reduce file size and runtime for this test dataset, the resulting effect sizes are not comparable to the published result.
 
 
 ## Inputs
 
 There are several required inputs for executing this pipeline. For ease of use, generate a subdirectory 'config/' in the directory where the data analysis is performed. Generate and place the following documents inside it.
 
-Example files for every input described below are provided in `test/`. This subfolder contains a minimal set of fastq files (subsampled to 1x10^5 read pairs each), sortParams files (sorted cell numbers and fluorescence metrics per sample), and a complete set of config files for the PPIF promoter tiling experiment we [previously published](https://doi.org/10.1016/j.cell.2025.03.034). The same subfolder can be used to test the functionality of the workflow on real data (see [Step 5](#step-5-test-the-workflow-on-the-provided-dataset)).
+Example files for every input described below are provided in `test/`. This subfolder contains a minimal set of fastq files, sortParams files (sorted cell numbers and fluorescence metrics per sample), and a complete set of config files for the *PPIF* promoter tiling experiment. 
 
 
 ### Input 1: Sample Sheet (SampleList.tsv)
 
-The Sample Sheet lists all of the sequencing libraries that will be included in the analysis, and describes their relationships and groupings. Note that for Variant-EFFECTS analyses, non-sorted "Neg" samples (FACS input controls) must be assigned pseudo experimental key values (AmpliconID, BioRep, Guides...required cols).
+The Sample Sheet lists all of the sequencing libraries that will be included in the analysis and describes their relationships and groupings. Note that for Variant-EFFECTS analyses, non-sorted "Neg" samples (FACS input controls) must be assigned pseudo experimental key values (AmpliconID, BioRep, Guides...required cols).
 
 Required fields:
 
@@ -109,7 +107,7 @@ Required fields:
 - AmpliconID = Name of genomic amplicon contained in the library. This must match the corresponding AmpliconID column in the Amplicon Table (see below). Currently, this parameter (together with the Amplicon Table) controls which variants the pipeline quantifies for each sample.
 - Batch = Batch ID used to identify the appropriate FACS sort params file (config['sortparamsdir']/{Batch}_{SampleNumber}.csv).
 - SampleNumber = FlowFISH sample number - used to identify the appropriate FACS sort params file (config['sortparamsdir']/{Batch}_{SampleNumber}.csv).
-- Bin = Name of a FACS-sorted bin (e.g.: A B C D E F). 'All' for FlowFISH-input edited samples. 'Neg' or blank if not applicable.
+- Bin = Name of a FACS-sorted bin (e.g.: A B C D). 'All' for FlowFISH-input edited samples. 'Neg' or blank if not applicable.
 - PCRRep = PCR replicate number or name.
 - ControlForAmplicon = TRUE or FALSE. Set to TRUE for unedited samples that will be used to evaluate background sequencing/PCR error rate.
 - [Experiment Keys] = Provide any number of additional columns (e.g., CellLine, Guides, TestProbe) that distinguish different samples. Key columns are defined as such by the 'experiment_keycols' parameter in the config file. These columns will be combined to form a unique experiment key (Replicates for a given unique experiment key will be combined).
@@ -126,7 +124,7 @@ Optional fields:
 - MappingSequence = Genomic sequence of this variant / allele + genomic context; must match the output of CRISPResso2. If provided in the Sample Sheet, overwrites the value in the Variant Table for this sample.
 - RefAllele = TRUE/FALSE if this is (one of) the reference alleles. Used for some output plots.
 
-Other columns can be present for storing meta information but are ignored.
+Other columns can be added for storing meta information but are ignored.
 
 
 ### Input 2: Amplicon Table (AmpliconInfo.tsv)
@@ -136,7 +134,7 @@ The Amplicon Table lists details for the genomic PCR amplicons used in the exper
 Required fields:
 
 - AmpliconID = Arbitrary name of the amplicon.
-- AmpliconSeq = Full genomic sequence to align to (generally ~300 bp for 2x150 Illumina sequencing).
+- AmpliconSeq = Full genomic sequence to align to (generally ≤300 bp for 2x150 Illumina sequencing).
 - QuantificationWindowStart = Zero-based coordinate with respect to the start of the amplicon for quantifying reference allele.
 - QuantificationWindowEnd = Zero-based coordinate with respect to the end of the amplicon for quantifying reference allele.
 - ReferenceErrorThreshold = Integer indicating how many errors (mismatch/indel) are tolerable when inferring the reference allele.
@@ -166,8 +164,8 @@ Required fields:
 - Barcode = Name of the sorted bin, needs to match "Bin" column in the Sample Sheet.
 - Count = Number of cells sorted into this bin.
 - Mean = Mean fluorescence values of cells sorted into this bin.
-- Min = Minimum fluorescence value sorted into this bin (e.g., edge of the gate).
-- Max = Maximum fluorescence value sorted into this bin (e.g., edge of the gate).
+- Min = Minimum fluorescence value sorted into this bin.
+- Max = Maximum fluorescence value sorted into this bin.
 
 Required data:
 
@@ -186,7 +184,7 @@ Required fields:
 - fastqdir = Path to directory containing FASTQ files.
 - sortparamsdir = Path to directory containing FACS sort parameters files [not required for genotyping_only="True"].
 - codedir = Path to the Variant-EFFECTS code (e.g. "Variant-EFFECTS/").
-- genotyping_only = Set "True" to mark the workflow to process up to the point of aligning and quantifying variants, without attempting to calculate effect sizes via the maximum likelihood estimator. Must be given as a quoted string ("True"/"False"), not a JSON boolean.
+- genotyping_only = Set "True" to mark the workflow to process up to the point of aligning and quantifying variants, without attempting to calculate effect sizes via the maximum likelihood estimator. Must be given as a quoted string ("True"/"False").
 - single_end = Set "True" if the data is single-end as opposed to paired-end reads.
 - replicate_keycols = Comma-separated list of columns in the sample sheet used mark replicates (see Replicate Keys above).
 - experiment_keycols = Comma-separated list of columns in the sample sheet used to mark different experiments (see Experiment Keys above).
@@ -206,7 +204,7 @@ Optional fields:
 
 This file contains counts per pegRNAs from plasmid library sequencing. The first row of this file will be dropped by the pipeline, as the column index is used instead of the column name. In our guide counts table, the first row represents unmapped reads, which are not used by the pipeline (and so are dropped).
 
-- Column 1 = Counts per pegRNA in the plasmid library pool.
+- Column 1 = Counts per pegRNA in the plasmid library pool, as determined by sequencing.
 - Column 2 = ID of the pegRNA or variant it introduces. This column should be consistent with the VariantID column in the Variant Table file.
 
 
@@ -226,15 +224,11 @@ The remaining folders (byPCRRep/, byExperimentRep/, variantCounts/, and aligned/
 
 The `results/summary` folder includes a metadata-integrated masterfile that integrates most of the meaningful metadata that went into calculating the effect size for each variant in each experimental replicate (`AllelicEffects.byExperimentRep.ExperimentIDReplicates.flat.tsv.gz`).
 
-The `results/summary/stats` directory includes a summary file listing the mean effect of all filtered variants (col = Mean_Effect), as well as the statistical significance of the variant's effect (col = BH.p.value; `AllelicEffectsStats.tsv`). Mean_Effect is expressed as a fold change in gene expression relative to the reference allele, where 1 means no change (e.g., 0.9 means the effect allele leads to a 10% decrease in gene expression, and 1.1 a 10% increase).
+The `results/summary/stats` directory includes a summary file listing the mean effect of all filtered variants (col = Mean_Effect), as well as the multiple-test corrected statistical significance of each variant's effect (col = BH.p.value; `AllelicEffectsStats.tsv`). Mean_Effect is expressed as a fold change in gene expression relative to the reference allele, where 1 means no change (e.g., 0.9 means the effect allele leads to a 10% decrease in gene expression, and 1.1 a 10% increase).
 
 
 | File | Contents |
 | --- | --- |
-| `stats/AllelicEffectsStats.tsv` | mean effect and significance per variant |
-| `AllelicEffects.byExperimentRep.ExperimentIDReplicates.flat.tsv.gz` | MLE effects per variant per experimental replicate |
-| `AllelicEffects.byPCRRep.ExperimentIDPCRRep.flat.tsv.gz` | MLE effects per PCR replicate |
-| `DesiredVariants.editingRate.txt` | editing rate per sample for the target variants |
-| `PCRReplicateCorrelations.tsv`, `PCRReplicateCorrelations.LowQualSamples.tsv`, `VariationVsAlleleFrequency.tsv` | PCR-replicate correlations and variance vs allele frequency |
-| `alignment.counts.tsv` | bowtie2 alignment counts (only when `run_bowtie2` is true) |
-| `VariantCounts.flat.tsv.gz`, `VariantCounts.matrix.tsv.gz` | variant counts per sample |
+| `AllelicEffects.byExperimentRep.ExperimentIDReplicates.flat.tsv.gz` | Effects per variant per experimental replicate |
+| `stats/AllelicEffectsStats.tsv` | Mean effect and significance per variant |
+| `VariantCounts.flat.tsv.gz` | variant counts per sample |
