@@ -16,6 +16,6 @@ rule compute_significance_and_power:
         """
         bash -c '
                 . $HOME/.bashrc 
-                conda activate VFFenv
+                conda activate VariantEFFECTS
                 Rscript {params.codedir}/workflow/scripts/t.test.R --allelicEffectFile {input.flat} --outfile {output.stats} --varPlots {output.var} --volcanoPlots {output.volcano} --effectColumn effect_size'
         """

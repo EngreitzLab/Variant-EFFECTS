@@ -5,6 +5,7 @@
 ##
 ## Based on previous script from Tejal Patwardhan, with a critical fix to the log likelihood function
 ## July 7, 2017
+## Michael Montgomery updated options list to allow for flexible optparse in local runs
 ##
 ## Input: count data, sort params, design file
 ## Black box: computes weighted average, mle mean, standard deviation for each guides
@@ -14,12 +15,12 @@
 rm(list=ls())
 suppressPackageStartupMessages(library("optparse"))
 option.list <- list(
-  # make_option(c("-dlo", "--designDocLocation"), type="character", help="Design document location, ex: ~/Documents/Harvard/LanderResearch/flo1/raw/160705.Ess.Design.txt"),
-  make_option(c("-clo", "--countsLocation"), type="character", help="Counts document location, ex: ~/Documents/Harvard/LanderResearch/flo1/raw/4.tsv"),
-  make_option(c("-sp", "--sortParamsloc"), type="character", help="MUST HAVE A MEAN, BOUNDS, AND BARCODE COLUMN!!, ex: ~/Documents/Harvard/LanderResearch/flo1/raw/sortParams/gata1ff3.txt"),
-  make_option(c("-om", "--outputmle"), type="character", help="File to write the MLE mean into for each guide"),
-  make_option(c("-rs", "--rescaledCounts"), type="character", help="File to check rescaled counts"),
-  make_option(c("-l", "--log"), type="character", help="Log results of MLE"),
+  # make_option(c("--designDocLocation"), type="character", help="Design document location, ex: ~/Documents/Harvard/LanderResearch/flo1/raw/160705.Ess.Design.txt"),
+  make_option(c("--countsLocation"), type="character", help="Counts document location, ex: ~/Documents/Harvard/LanderResearch/flo1/raw/4.tsv"),
+  make_option(c("--sortParamsloc"), type="character", help="MUST HAVE A MEAN, BOUNDS, AND BARCODE COLUMN!!, ex: ~/Documents/Harvard/LanderResearch/flo1/raw/sortParams/gata1ff3.txt"),
+  make_option(c("--outputmle"), type="character", help="File to write the MLE mean into for each guide"),
+  make_option(c("--rescaledCounts"), type="character", help="File to check rescaled counts"),
+  make_option(c("--log"), type="character", help="Log results of MLE"),
   make_option("--ignoreInputBinCounts", type="logical", default=FALSE, help="If TRUE, ignore the input bin bounds (Bin == 'All') in the MLE procedure")
 )
 opt <- parse_args(OptionParser(option_list=option.list))

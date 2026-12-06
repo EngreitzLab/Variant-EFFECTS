@@ -1,5 +1,6 @@
 ## Align all FASTQs to all amplicons to check that they're the correct samples
-## Also check how may FASTQs align to PhiX
+## Also check how many FASTQs align to PhiX
+## MTM 11222026 - updated hard coded repo calls to direct to repo name in config
 import io
 
 rule create_fasta:
@@ -22,7 +23,7 @@ rule create_bowtie2_index:
     """
     bash -c '
       . $HOME/.bashrc 
-      conda activate VFFenv
+      conda activate VariantEFFECTS
       bowtie2-build {input.fasta} {input.fasta}
     '
     """
@@ -54,7 +55,7 @@ if not single_end:
       """
       bash -c '
         . $HOME/.bashrc 
-        conda activate VFFenv
+        conda activate VariantEFFECTS
         mkdir -p tmp
         bowtie2 -x {input.fasta} \
             -1 {input.read1} \
@@ -84,7 +85,7 @@ else:
       """
       bash -c '
         . $HOME/.bashrc 
-        conda activate VFFenv
+        conda activate VariantEFFECTS
         mkdir -p tmp
         bowtie2 -x {input.fasta} \
             -U {input.read1} \
@@ -111,14 +112,14 @@ rule count_bowtie2_alignments:
 
 rule create_bowtie2_index_for_PhiX:
   input:
-    fasta='variant-flowfish/resources/PhiX_sequence.fasta'
+    fasta=os.path.join(codedir, 'resources/PhiX_sequence.fasta')
   output:
-    index='variant-flowfish/resources/PhiX_sequence.fasta.1.bt2'
+    index=os.path.join(codedir, 'resources/PhiX_sequence.fasta.1.bt2')
   shell:
     """
     bash -c '
       . $HOME/.bashrc 
-      conda activate VFFenv
+      conda activate VariantEFFECTS
       bowtie2-build {input.fasta} {input.fasta}
     '
     """
@@ -126,8 +127,8 @@ rule create_bowtie2_index_for_PhiX:
 if not single_end:
   rule run_bowtie2_PhiX:
     input:
-      fasta='variant-flowfish/resources/PhiX_sequence.fasta',
-      index='variant-flowfish/resources/PhiX_sequence.fasta.1.bt2'
+      fasta=os.path.join(codedir, 'resources/PhiX_sequence.fasta'),
+      index=os.path.join(codedir, 'resources/PhiX_sequence.fasta.1.bt2')
     output:
       bam='results/aligned/Undetermined/Undetermined.PhiX.bam', 
       bai='results/aligned/Undetermined/Undetermined.PhiX.bam.bai'
@@ -137,7 +138,7 @@ if not single_end:
       """
       bash -c '
         . $HOME/.bashrc 
-        conda activate VFFenv
+        conda activate VariantEFFECTS
         mkdir -p tmp
         bowtie2 -x {input.fasta} \
             -1 {params.fastqdir}/Undetermined_S0_R1_001.fastq.gz \
@@ -147,8 +148,8 @@ if not single_end:
 else:  ## single_end
   rule run_bowtie2_PhiX:
     input:
-      fasta='variant-flowfish/resources/PhiX_sequence.fasta',
-      index='variant-flowfish/resources/PhiX_sequence.fasta.1.bt2'
+      fasta=os.path.join(codedir, 'resources/PhiX_sequence.fasta'),
+      index=os.path.join(codedir, 'resources/PhiX_sequence.fasta.1.bt2')
     output:
       bam='results/aligned/Undetermined/Undetermined.PhiX.bam',
       bai='results/aligned/Undetermined/Undetermined.PhiX.bam.bai'
@@ -158,7 +159,7 @@ else:  ## single_end
       """
       bash -c '
         . $HOME/.bashrc 
-        conda activate VFFenv
+        conda activate VariantEFFECTS
         mkdir -p tmp
         bowtie2 -x {input.fasta} \
             -U {params.fastqdir}/Undetermined_S0_R1_001.fastq.gz \

@@ -130,3 +130,13 @@ dmypy.json
 
 # MacOS
 .DS_Store
+
+# Snakemake / run outputs
+.snakemake/
+results/
+test/results/
+test/.snakemake/
+log/
+.DS_Store
+._*
+.Rhistory

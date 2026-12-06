@@ -1,0 +1,18 @@
+{
+    "sample_sheet": "config/SampleList.tsv",
+    "amplicon_info": "config/AmpliconInfo.tsv",
+    "variant_info": "config/VariantList.tsv",
+    "sortparamsdir": "sortParams/",
+    "fastqdir": "fastq/",
+    "codedir": "../",
+    "replicate_keycols": "FlowFISHRep",
+    "experiment_keycols": "AmpliconID,Guides,BioRep",
+    "crispresso_min_average_read_quality": 20,
+    "crispresso_min_single_bp_quality": 0,
+    "genotyping_only": "False",
+    "pooled": "True",
+    "ff_tss_guide_kd": 1,
+    "qpcr_tss_guide_kd": 1,
+    "guide_counts_file": "config/P153.count.txt",
+    "run_bowtie2": false
+}
