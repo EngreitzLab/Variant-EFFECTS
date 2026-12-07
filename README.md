@@ -35,13 +35,14 @@ Clone this repository to the directory where the data analysis will be performed
 
 Install the "VariantEFFECTS" conda environment using [conda](https://conda.io/projects/conda/en/latest/user-guide/install/index.html) or [mamba](https://mamba.readthedocs.io/en/latest/installation/mamba-installation.html). Two environment files are provided in `envs/`:
 
-- VariantEFFECTS_release_261122.yml = Release version. All dependencies are frozen to exact versions and builds, for a reproducible environment. The frozen builds are Linux-specific (linux-64), so this file may only run on Linux. 'CONDA_CHANNEL_PRIORITY=flexible' can be added to the command below if strict repo priority problem occur while solving the env.
+- VariantEFFECTS_release_261122.yml = Release version. All dependencies are frozen to exact versions and builds, for a reproducible environment. The frozen builds are Linux-specific (linux-64), so this file may only run on Linux.
 - VariantEFFECTS_dev_261122.yml = Developer version. Only direct dependencies are pinned and the rest default to minimum versions, which allows the environment to be solved on both Linux and macOS.
 
 The release file is recommended on Linux (e.g. a cluster); the developer file is recommended on macOS or if the release file cannot be solved.
 
+    ## CONDA_CHANNEL_PRIORITY=flexible' can be added to the command below if strict repo priority problem occur while solving.
     conda env create -f envs/VariantEFFECTS_release_261122.yml
-    #or
+    ## or
     conda env create -f envs/VariantEFFECTS_dev_261122.yml
 
 For installation details, see the [instructions in the Snakemake documentation](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html).
