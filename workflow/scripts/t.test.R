@@ -163,7 +163,7 @@ variantStats["BH.p.value"] <- p.adjust(variantStats$p.value, "fdr", nrow(variant
 
 
 ## Write data
-write.table(variantStats, file = opt$outfile, sep='\t', col.names = NA)
+write.table(data.frame(VariantID = rownames(variantStats), variantStats, check.names = FALSE), file = opt$outfile, sep = '\t', row.names = FALSE, quote = TRUE)
 save.image(file=paste0(opt$outfile,".RData"))
 
 ## Local

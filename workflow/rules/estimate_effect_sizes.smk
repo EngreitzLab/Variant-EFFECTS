@@ -1,5 +1,5 @@
 ## Estimate effect sizes of each variant by calling the MLE on bin data
-
+## MTM 11222026 - replaced hard-coded codedir paths
 
 def write_design_file(counts_file, design):
 	counts = pd.read_table(counts_file, index_col=0)
@@ -51,9 +51,11 @@ rule calculate_allelic_effect_sizes:
 		counts='results/{directory}/{ExperimentID}.rescaled_counts.txt'	
 	log:
 		'results/{directory}/{ExperimentID}.mle_log.txt'
+	params:
+		codedir=config['codedir']
 	shell:
 		"""
-		Rscript variant-flowfish/workflow/scripts/get_allele_effect_sizes.R \
+		Rscript {params.codedir}/workflow/scripts/get_allele_effect_sizes.R \
 			 --countsLocation {input.counts} \
 			 --sortParamsloc {input.sortparams} \
 			 --outputmle {output.raw} --log {log} --rescaledCounts {output.counts}
@@ -109,7 +111,7 @@ def aggregate_allelic_effect_tables(samplesheet, outfile, wildcards):
 rule aggregate_allelic_effects:
     input:
         lambda wildcards: 
-        	['results/{dir}/{e}.effects_vs_ref_ignoreInputBin.txt'.format(dir=wildcards.replicateDirectory, e=e) for e in samplesheet.loc[samplesheet['Bin'].isin(binList),wildcards.ExperimentID].drop_duplicates()]
+	['results/{dir}/{e}.effects_vs_ref_ignoreInputBin.txt'.format(dir=wildcards.replicateDirectory, e=e) for e in samplesheet.loc[samplesheet['Bin'].isin(binList),wildcards.ExperimentID].drop_duplicates()]
     output:
         flat='results/summary/AllelicEffects.{replicateDirectory}.{ExperimentID}.flat.tsv.gz'
     run:
@@ -152,9 +154,11 @@ rule calculate_allelic_effect_sizes_ignoreInputBin:
 		counts='results/{directory}/{ExperimentID}.rescaled_counts_ignoreInputBin.txt'	
 	log:
 		'results/{directory}/{ExperimentID}.mle_log_ignoreInputBin.txt'
+	params:
+		codedir=config['codedir']
 	shell:
 		"""
-		Rscript variant-flowfish/workflow/scripts/get_allele_effect_sizes.R \
+		Rscript {params.codedir}/workflow/scripts/get_allele_effect_sizes.R \
 			 --countsLocation {input.counts} \
 			 --sortParamsloc {input.sortparams} \
 			 --outputmle {output.raw} --log {log} --rescaledCounts {output.counts} \

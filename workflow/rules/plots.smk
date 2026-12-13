@@ -1,6 +1,6 @@
 from scripts.plot_reference_mismatches import *
 from scripts.plot_pcr_correlation import *
-
+# MTM 261122 fixed correlation plotting bug related to "All" bin encoding in sample sheet
 ## Plotting
 
 # CRISPResso aggregate plot
@@ -83,7 +83,8 @@ rule plot_allelic_effect_sizes_ignoreInputBin:
 if not genotyping_only:
 	rule plot_PCR_correlations:
 		input:
-			pcr_replicates = samplesheet['ExperimentIDPCRRep_BinCounts'].str.rstrip('.bin_counts.txt').unique() + '.effects_vs_ref_ignoreInputBin.txt'
+			pcr_replicates = ['results/byPCRRep/{}.effects_vs_ref_ignoreInputBin.txt'.format(e) for e in samplesheet.loc[samplesheet['Bin'].isin(binList)]['ExperimentIDPCRRep'].unique()]
+
 		output:
 			biorep_correlation_plots = "results/summary/correlation_plots/BioReplicatePCRCorrelations.pdf",
 			ffrep_correlation_plots = "results/summary/correlation_plots/FFReplicatePCRCorrelations.pdf",
@@ -93,7 +94,8 @@ if not genotyping_only:
 
 	rule plot_experiment_correlations:
 		input:
-			pcr_replicates = samplesheet['ExperimentIDPCRRep_BinCounts'].str.rstrip('.bin_counts.txt').unique() + '.effects_vs_ref_ignoreInputBin.txt'
+			pcr_replicates = ['results/byPCRRep/{}.effects_vs_ref_ignoreInputBin.txt'.format(e) for e in samplesheet.loc[samplesheet['Bin'].isin(binList)]['ExperimentIDPCRRep'].unique()]
+
 		output:
 			biorep_correlation_plots = "results/summary/correlation_plots/BioReplicateCorrelations.pdf",
 			ffrep_correlation_plots = "results/summary/correlation_plots/FFReplicateCorrelations.pdf",
@@ -111,34 +113,4 @@ rule plot_reference_mismatches:
     output:
         reference_plots = "results/summary/{AmpliconID}.reference_plots.pdf"
     run:
-        plot_reference_mismatches(input.samples, wildcards.AmpliconID, output.reference_plots)
-
-
-
-# rule plot_variant_stats:
-# 	input:
-# 		stats='results/summary/AllelicEffectsStats.tsv',
-# 		allEffects='results/summary/AllelicEffects.byExperimentRep.ExperimentIDReplicates.flat.tsv.gz'
-# 	output: 
-#   		power='results/summary/powerPlots.pdf',
-#   		volcano='results/summary/volcanoEffects.pdf'
-# 	params:
-#   		codedir=config['codedir'],
-#   		reps=config['reps']
-# 	shell:
-# 			"""
-# 			bash -c '
-# 				. $HOME/.bashrc 
-# 				conda activate VFFenv
-# 				Rscript {params.codedir}/workflow/scripts/VolcanoPlot.R --variantStatsFile {input.stats} --allEffects {input.allEffects} --powerPlots {output.power} --volcanoPlots {output.volcano} --rep {params.reps}'
-# 			"""
-
-
-
-
-
-
-
-
-
-        
+        plot_reference_mismatches(input.samples, wildcards.AmpliconID, output.reference_plots)       

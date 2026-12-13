@@ -6,7 +6,7 @@ import glob
 # this container defines the underlying OS for each job when using the workflow
 # with --use-conda --use-singularity
 # singularity: "docker://continuumio/miniconda3"
-
+# MTM 261122 updated bowtie rule to be optional via config file flag
 
 
 ###########################################################################################
@@ -213,10 +213,11 @@ def all_input(wildcards):
 	# )
 
 	## Bowtie2 alignments:
-	wanted_input.extend(
-	 	['results/aligned/{s}/{s}.bam'.format(s=s) for s in samplesheet['SampleID'].unique()]
-	  )
-	wanted_input.append("results/summary/alignment.counts.tsv")
+	if config.get('run_bowtie2', False):
+		wanted_input.extend(
+		['results/aligned/{s}/{s}.bam'.format(s=s) for s in samplesheet['SampleID'].unique()]
+			)
+		wanted_input.append("results/summary/alignment.counts.tsv")
 	
 	## PhiX alignment:
 	# wanted_input.extend(
@@ -252,12 +253,6 @@ def all_input(wildcards):
 		])
 		wanted_input.extend([
 			'results/byExperimentRep/{}.effects_vs_ref_ignoreInputBin.pdf'.format(e) for e in samplesheet.loc[samplesheet['Bin'].isin(binList)]['ExperimentIDReplicates'].unique()
-		])
-		wanted_input.extend([
-			'results/byExperimentRepCorFilter/{}.effects_vs_ref.pdf'.format(e) for e in samplesheet.loc[samplesheet['Bin'].isin(binList)]['ExperimentIDReplicates'].unique()
-		])
-		wanted_input.extend([
-			'results/byExperimentRepCorFilter/{}.effects_vs_ref_ignoreInputBin.pdf'.format(e) for e in samplesheet.loc[samplesheet['Bin'].isin(binList)]['ExperimentIDReplicates'].unique()
 		])
 		wanted_input.append('results/summary/AllelicEffects.byExperimentRep.ExperimentIDReplicates.flat.tsv.gz')
 		wanted_input.append('results/summary/AllelicEffects.byExperimentRep.ExperimentIDReplicates.pdf')
